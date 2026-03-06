@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduEvents — Professional App Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#09090b;--ink-2:#18181b;--ink-3:#3f3f46;--ink-4:#71717a;--ink-5:#a1a1aa;
+  --paper:#fafafa;--white:#ffffff;--line:#e4e4e7;--line-2:#f4f4f5;
+  --v:#5b21b6;--v-mid:#7c3aed;--v-sat:#8b5cf6;--v-light:#ede9fe;--v-pale:#f5f3ff;
+  --amber:#d97706;--amber-light:#fef3c7;--amber-sat:#f59e0b;
+  --emerald:#059669;--emerald-light:#d1fae5;
+  --rose:#e11d48;--rose-light:#ffe4e6;
+  --sky:#0284c7;--sky-light:#e0f2fe;
+  --r4:4px;--r6:6px;--r8:8px;--r10:10px;--r12:12px;--r16:16px;--r20:20px;--r999:999px;
+  --s1:0 1px 2px rgba(0,0,0,.05);
+  --s2:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --s3:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+  --s4:0 8px 24px rgba(0,0,0,.10),0 2px 8px rgba(0,0,0,.06);
+  --s5:0 20px 48px rgba(0,0,0,.14),0 8px 16px rgba(0,0,0,.08);
+  --s6:0 32px 80px rgba(0,0,0,.18);
+}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;font-weight:700;line-height:1.15;letter-spacing:-.025em}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+
+/* ── NAV ── */
+.nav{
+  height:56px;background:rgba(255,255,255,.9);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line-2);
+  display:flex;align-items:center;padding:0 1.5rem;gap:1rem;
+  position:sticky;top:0;z-index:999;
+}
+.nav-logo{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;color:var(--ink);letter-spacing:-.04em;display:flex;align-items:center;gap:.45rem}
+.nav-logo-dot{width:7px;height:7px;border-radius:50%;background:var(--v-sat);flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.5);opacity:.6}}
+.nav-links{display:flex;gap:.15rem;margin-left:1.5rem}
+.nav-link{padding:.4rem .75rem;border-radius:var(--r6);font-size:13.5px;font-weight:500;color:var(--ink-4);transition:.15s}
+.nav-link:hover,.nav-link.active{color:var(--ink);background:var(--line-2)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:.75rem}
+.nav-icon{width:34px;height:34px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;color:var(--ink-4);cursor:pointer;transition:.15s;font-size:1rem;position:relative}
+.nav-icon:hover{background:var(--line-2);color:var(--ink)}
+.nav-notif{position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--rose);border-radius:50%;border:1.5px solid white}
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--v),var(--v-sat));display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:var(--r999);font-size:13px;font-weight:600;cursor:pointer;transition:.18s;border:none;white-space:nowrap}
+.btn-primary{background:var(--v-mid);color:#fff;box-shadow:0 2px 8px rgba(124,58,237,.3)}
+.btn-primary:hover{background:var(--v);transform:translateY(-1px);box-shadow:0 4px 16px rgba(124,58,237,.35)}
+.btn-ghost{background:transparent;color:var(--ink-3);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--line-2);border-color:var(--ink-5)}
+.btn-orange{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;box-shadow:0 2px 8px rgba(249,115,22,.3)}
+.btn-orange:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(249,115,22,.35)}
+.btn-sm{padding:.35rem .75rem;font-size:12px}
+.btn-lg{padding:.7rem 1.5rem;font-size:14.5px}
+
+/* ── HERO ── */
+.hero{
+  min-height:90vh;
+  background:var(--ink-2);
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  gap:3rem;padding:5rem 6vw 4rem;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 55%,rgba(124,58,237,.22) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 50% at 75% 35%,rgba(249,115,22,.14) 0%,transparent 65%),
+    radial-gradient(ellipse 35% 40% at 55% 80%,rgba(16,185,129,.1) 0%,transparent 60%);
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:44px 44px;
+}
+.hero-left{position:relative;z-index:1}
+.tag{display:inline-flex;align-items:center;gap:.45rem;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);color:#c4b5fd;padding:.3rem .85rem;border-radius:var(--r999);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.5rem}
+.tag-dot{width:5px;height:5px;border-radius:50%;background:#c4b5fd;animation:pulse 1.5s infinite}
+.hero-h1{font-size:clamp(2.4rem,4.5vw,3.8rem);font-weight:800;color:#fff;line-height:1.06;letter-spacing:-.04em;margin-bottom:1.25rem}
+.hero-h1 em{font-style:normal;background:linear-gradient(135deg,#fb923c 0%,#f97316 40%,#fbbf24 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-p{font-size:1rem;color:rgba(255,255,255,.55);max-width:440px;line-height:1.75;margin-bottom:2.25rem;font-weight:300}
+.hero-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:2.5rem}
+.hero-search-wrap{max-width:500px;margin-bottom:1.75rem}
+.hero-search{
+  display:flex;align-items:center;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:var(--r999);overflow:hidden;
+  transition:.2s;
+}
+.hero-search:focus-within{border-color:rgba(139,92,246,.5);background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(139,92,246,.12)}
+.hero-search input{flex:1;background:none;border:none;outline:none;padding:.75rem 1.15rem;color:#fff;font-size:13.5px;font-family:inherit}
+.hero-search input::placeholder{color:rgba(255,255,255,.35)}
+.search-btn{background:var(--v-sat);color:#fff;border:none;padding:.65rem 1.35rem;font-weight:600;font-size:13px;cursor:pointer;margin:.25rem;border-radius:var(--r999);display:flex;align-items:center;gap:.35rem;transition:.15s}
+.search-btn:hover{background:var(--v-mid)}
+.hero-pills{display:flex;gap:.45rem;flex-wrap:wrap}
+.hero-pill{padding:.25rem .75rem;border-radius:var(--r999);font-size:11.5px;font-weight:600;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);cursor:pointer;transition:.15s}
+.hero-pill:hover{background:rgba(139,92,246,.25);border-color:rgba(139,92,246,.4);color:#c4b5fd}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2.5rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.07);max-width:420px}
+.hero-stat-n{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#fff;line-height:1;margin-bottom:.2rem;letter-spacing:-.04em}
+.hero-stat-l{font-size:11px;color:rgba(255,255,255,.4);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+
+/* Hero right — event cards */
+.hero-right{position:relative;z-index:1;display:flex;flex-direction:column;gap:.75rem;align-items:flex-end}
+.hcard{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r16);padding:1.1rem 1.25rem;backdrop-filter:blur(20px);
+  width:100%;max-width:340px;transition:.25s;cursor:pointer;
+}
+.hcard:hover{background:rgba(255,255,255,.09);transform:translateX(-4px) translateY(-2px);border-color:rgba(255,255,255,.16)}
+.hcard-row{display:flex;align-items:center;gap:.75rem}
+.hcard-icon{width:42px;height:42px;border-radius:var(--r10);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.hcard-title{font-weight:700;font-size:13px;color:#fff;line-height:1.3;margin-bottom:.2rem}
+.hcard-meta{font-size:11px;color:rgba(255,255,255,.45)}
+.hcard-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:.75rem}
+.hcard-prize{font-family:'Syne',sans-serif;font-weight:700;color:#fbbf24;font-size:14px}
+.hcard-bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin-top:.5rem}
+.hcard-bar-fill{height:100%;background:linear-gradient(90deg,#8b5cf6,#f97316);border-radius:2px}
+.live-badge{display:inline-flex;align-items:center;gap:.35rem;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.25);color:#34d399;font-size:10.5px;font-weight:700;padding:.2rem .6rem;border-radius:var(--r999);text-transform:uppercase;letter-spacing:.06em;align-self:flex-end;margin-bottom:.35rem}
+.ldot{width:5px;height:5px;border-radius:50%;background:#34d399;animation:pulse 1s infinite}
+.hbadge{padding:2px 7px;border-radius:var(--r999);font-size:10px;font-weight:700}
+
+/* ── SECTION BASE ── */
+.section{padding:5rem 6vw}
+.section-alt{background:var(--white);padding:5rem 6vw}
+.section-tag{font-size:11px;font-weight:700;color:var(--v-mid);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.65rem;display:flex;align-items:center;gap:.4rem}
+.section-tag::before{content:'';display:inline-block;width:16px;height:2px;background:var(--v-mid);border-radius:1px}
+.section-h{font-size:clamp(1.75rem,3vw,2.25rem);font-weight:800;color:var(--ink);line-height:1.12;letter-spacing:-.035em}
+.section-p{font-size:15px;color:var(--ink-4);line-height:1.7;margin-top:.65rem}
+.section-hd{margin-bottom:2.5rem}
+
+/* ── CLASSIFICATION ── */
+.cls-2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:2rem}
+.cls-card{border-radius:var(--r20);padding:2.25rem;color:#fff;cursor:pointer;transition:.25s;position:relative;overflow:hidden}
+.cls-card::before{content:'';position:absolute;right:-24px;top:-24px;font-size:7rem;opacity:.08;pointer-events:none}
+.cls-card:hover{transform:translateY(-4px)}
+.cls-card.teal{background:linear-gradient(135deg,#0f766e,#0d9488)}
+.cls-card.teal:hover{box-shadow:0 20px 48px rgba(13,148,136,.3)}
+.cls-card.violet{background:linear-gradient(135deg,#3730a3,#4f46e5)}
+.cls-card.violet:hover{box-shadow:0 20px 48px rgba(79,70,229,.3)}
+.cls-badge{display:inline-block;background:rgba(255,255,255,.15);padding:.25rem .7rem;border-radius:var(--r999);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.9rem}
+.cls-h{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:.65rem;color:#fff;letter-spacing:-.03em}
+.cls-p{font-size:13.5px;color:rgba(255,255,255,.72);line-height:1.65;margin-bottom:1.25rem}
+.cls-link{font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;gap:.35rem}
+.levels-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem}
+.lvl{background:var(--white);border:1.5px solid var(--line);border-radius:var(--r16);padding:1.25rem 1rem;text-align:center;cursor:pointer;transition:.25s}
+.lvl:hover{border-color:var(--v-sat);background:var(--v-pale);transform:translateY(-3px);box-shadow:var(--s3)}
+.lvl-em{font-size:1.9rem;margin-bottom:.5rem}
+.lvl-n{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:.2rem}
+.lvl-sub{font-size:11px;color:var(--ink-5)}
+
+/* ── EVENT CARDS ── */
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.ecard{background:var(--white);border:1px solid var(--line);border-radius:var(--r20);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:.25s}
+.ecard:hover{transform:translateY(-5px);box-shadow:var(--s5);border-color:var(--v-light)}
+.ecard-img{height:180px;background:var(--line-2);display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative;overflow:hidden}
+.ecard-img-bg{position:absolute;inset:0;object-fit:cover;transition:.4s}
+.ecard:hover .ecard-img-bg{transform:scale(1.05)}
+.ecard-badges{position:absolute;top:.75rem;left:.75rem;display:flex;gap:.35rem;flex-wrap:wrap}
+.ecard-fav{position:absolute;top:.65rem;right:.65rem;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:.2s}
+.ecard-fav:hover{background:rgba(255,255,255,.25);transform:scale(1.1)}
+.ecard-body{padding:1.15rem;flex:1;display:flex;flex-direction:column;gap:.35rem}
+.ecard-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14.5px;color:var(--ink);line-height:1.3}
+.ecard-uni{font-size:12px;color:var(--ink-4);display:flex;align-items:center;gap:.3rem}
+.ecard-meta{font-size:11.5px;color:var(--ink-5);display:flex;align-items:center;gap:.25rem}
+.ecard-foot{padding:.9rem 1.15rem;border-top:1px solid var(--line-2);display:flex;align-items:center;gap:.6rem}
+.ecard-price{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;margin-top:auto;padding-top:.4rem}
+.fill{height:4px;background:var(--line-2);border-radius:2px;overflow:hidden;margin-top:.35rem}
+.fill-in{height:100%;background:linear-gradient(90deg,var(--v-sat),#f97316);border-radius:2px}
+
+/* ── BADGES ── */
+.b{padding:.2rem .6rem;border-radius:var(--r999);font-size:10.5px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:.2rem}
+.b-free{background:#ccfbf1;color:#0f766e;border:1px solid #99f6e4}
+.b-reg{background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe}
+.b-intra{background:#d1fae5;color:#065f46}
+.b-inter{background:#ede9fe;color:#4c1d95}
+.b-state{background:#fef3c7;color:#92400e}
+.b-national{background:#dbeafe;color:#1e40af}
+.b-intl{background:#fce7f3;color:#9d174d}
+.b-tech{background:#e0f2fe;color:#075985}
+.b-cultural{background:#fce7f3;color:#9d174d}
+.b-sports{background:#fef9c3;color:#713f12}
+
+/* ── FILTER BAR ── */
+.filter-surface{background:var(--white);border:1px solid var(--line);border-radius:var(--r16);padding:1.1rem 1.25rem;box-shadow:var(--s1);margin-bottom:1.5rem}
+.filter-row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.4rem 0}
+.filter-row+.filter-row{border-top:1px solid var(--line-2)}
+.filter-label{font-size:10.5px;font-weight:700;color:var(--ink-5);text-transform:uppercase;letter-spacing:.08em;min-width:72px;flex-shrink:0}
+.chip{padding:.28rem .8rem;border-radius:var(--r999);font-size:12px;font-weight:600;color:var(--ink-4);background:var(--line-2);border:1.5px solid transparent;cursor:pointer;transition:.15s;white-space:nowrap}
+.chip:hover{color:var(--v-mid);background:var(--v-pale);border-color:var(--v-light)}
+.chip.on{background:var(--v-mid);color:#fff;border-color:var(--v-mid);box-shadow:0 2px 8px rgba(124,58,237,.25)}
+.chip.on-em{background:#0d9488;color:#fff;border-color:#0d9488}
+
+/* ── KPI CARDS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.kpi{background:var(--white);border:1px solid var(--line);border-radius:var(--r16);padding:1.4rem;position:relative;overflow:hidden;cursor:default;transition:.2s}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r16) var(--r16) 0 0}
+.kpi.v::before{background:linear-gradient(90deg,var(--v-sat),var(--v-mid))}
+.kpi.am::before{background:linear-gradient(90deg,#fb923c,#ea580c)}
+.kpi.em::before{background:linear-gradient(90deg,#34d399,#059669)}
+.kpi.sk::before{background:linear-gradient(90deg,#38bdf8,#0284c7)}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--s4)}
+.kpi-icon{font-size:1.6rem;margin-bottom:.65rem}
+.kpi-n{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;line-height:1;letter-spacing:-.04em;margin-bottom:.3rem}
+.kpi-l{font-size:11.5px;color:var(--ink-5);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.kpi-delta{font-size:11px;font-weight:700;margin-top:.4rem;display:flex;align-items:center;gap:.2rem}
+.kpi-delta.up{color:#059669}.kpi-delta.dn{color:#e11d48}
+
+/* ── ADMIN SIDEBAR ── */
+.admin-wrap{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 56px)}
+.sidebar{background:var(--ink-2);padding:1.25rem .75rem;border-right:1px solid rgba(255,255,255,.06)}
+.sidebar-logo{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;color:#fff;padding:.5rem .65rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:.75rem;letter-spacing:-.03em}
+.sidebar-logo span{color:#fb923c}
+.s-section{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.1em;padding:.75rem .65rem .3rem}
+.s-link{display:flex;align-items:center;gap:.6rem;padding:.55rem .65rem;border-radius:var(--r8);color:rgba(255,255,255,.55);font-size:13px;font-weight:500;cursor:pointer;transition:.15s;margin-bottom:.1rem}
+.s-link .ico{font-size:.95rem;width:18px;text-align:center;flex-shrink:0}
+.s-link:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
+.s-link.active{background:rgba(139,92,246,.2);color:#c4b5fd;border:1px solid rgba(139,92,246,.2);font-weight:700}
+.admin-main{padding:2rem;background:var(--paper)}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-5);padding:.75rem .9rem;text-align:left;border-bottom:1.5px solid var(--line);background:var(--line-2)}
+.tbl td{padding:.85rem .9rem;border-bottom:1px solid var(--line-2);font-size:13px;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr{transition:.15s}
+.tbl tbody tr:hover td{background:var(--v-pale)}
+
+/* ── HOW IT WORKS ── */
+.steps{display:flex;flex-direction:column;gap:.85rem}
+.step{display:flex;gap:1.1rem;padding:1.25rem;border-radius:var(--r16);background:var(--line-2);border:1.5px solid var(--line);cursor:pointer;transition:.2s}
+.step:hover{background:var(--v-pale);border-color:var(--v-light);transform:translateX(4px)}
+.step-n{width:42px;height:42px;border-radius:var(--r10);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;flex-shrink:0}
+.step-title{font-weight:700;font-size:14.5px;color:var(--ink);margin-bottom:.3rem}
+.step-p{font-size:12.5px;color:var(--ink-4);line-height:1.6}
+
+/* ── MOCKUP ── */
+.mockup{background:var(--ink-2);border-radius:var(--r20);padding:1.5rem;position:relative;overflow:hidden}
+.mockup-chrome{display:flex;gap:.35rem;margin-bottom:1rem}
+.mockup-dot{width:9px;height:9px;border-radius:50%}
+.mockup-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.mcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:var(--r10);padding:.9rem}
+.mcard-em{font-size:1.35rem;margin-bottom:.4rem}
+.mcard-t{font-weight:700;font-size:11.5px;color:#fff;line-height:1.3;margin-bottom:.2rem}
+.mcard-m{font-size:10px;color:rgba(255,255,255,.4)}
+.mcard-p{font-family:'Syne',sans-serif;font-weight:700;font-size:12px;margin-top:.4rem}
+.mock-reg{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:var(--r10);padding:.9rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.mock-badge-ok{background:#059669;color:#fff;padding:.25rem .7rem;border-radius:var(--r999);font-size:10.5px;font-weight:700}
+.mock-toast{position:absolute;bottom:1.1rem;right:1.1rem;background:rgba(15,23,42,.95);border:1px solid rgba(139,92,246,.35);border-radius:var(--r12);padding:.65rem .9rem;display:flex;align-items:center;gap:.55rem;min-width:195px}
+.mock-toast-icon{width:28px;height:28px;background:rgba(139,92,246,.2);border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+
+/* ── STATS BAND ── */
+.stats-band{background:var(--ink-2);border-radius:var(--r20);padding:3rem 2.5rem;display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;text-align:center;position:relative;overflow:hidden;margin:0 6vw}
+.stats-band::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(139,92,246,.12) 0%,transparent 70%)}
+.sbn{font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;color:#fff;line-height:1;letter-spacing:-.05em;position:relative;margin-bottom:.35rem}
+.sbn span{color:#fb923c}
+.sbl{font-size:12px;color:rgba(255,255,255,.45);font-weight:500;position:relative;text-transform:uppercase;letter-spacing:.06em}
+
+/* ── FEATURES ── */
+.features-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.feat{background:var(--white);border:1px solid var(--line);border-radius:var(--r16);padding:1.75rem;cursor:default;transition:.25s;position:relative;overflow:hidden}
+.feat::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;opacity:0;transition:.2s}
+.feat:hover{transform:translateY(-3px);box-shadow:var(--s4);border-color:transparent}
+.feat:hover::before{opacity:1}
+.feat.a::before{background:linear-gradient(90deg,var(--v-sat),#a78bfa)}
+.feat.b::before{background:linear-gradient(90deg,#f97316,#fbbf24)}
+.feat.c::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.feat.d::before{background:linear-gradient(90deg,#0284c7,#38bdf8)}
+.feat.e::before{background:linear-gradient(90deg,#ec4899,#f9a8d4)}
+.feat.f::before{background:linear-gradient(90deg,#7c3aed,#8b5cf6)}
+.feat.g::before{background:linear-gradient(90deg,#059669,#34d399)}
+.feat.h::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.feat-icon{width:46px;height:46px;border-radius:var(--r10);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1rem}
+.feat-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--ink);margin-bottom:.45rem}
+.feat-p{font-size:12.5px;color:var(--ink-4);line-height:1.65}
+
+/* ── TESTIMONIALS ── */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.testi{background:var(--white);border:1px solid var(--line);border-radius:var(--r16);padding:1.6rem;transition:.2s}
+.testi:hover{box-shadow:var(--s4);border-color:var(--v-light)}
+.testi-stars{color:#f59e0b;font-size:1rem;margin-bottom:.9rem;letter-spacing:.05em}
+.testi-q{font-size:13.5px;color:var(--ink-3);line-height:1.75;font-style:italic;margin-bottom:1.25rem}
+.testi-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.testi-name{font-weight:700;font-size:13.5px;color:var(--ink)}
+.testi-uni{font-size:11px;color:var(--ink-5)}
+
+/* ── CTA BAND ── */
+.cta-band{background:var(--ink-2);border-radius:var(--r20);padding:4rem 3rem;text-align:center;position:relative;overflow:hidden;margin:0 6vw 5rem}
+.cta-band::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,rgba(124,58,237,.18) 0%,transparent 70%);pointer-events:none}
+.cta-band::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.cta-trust{display:flex;gap:1.5rem;justify-content:center;font-size:11.5px;color:rgba(255,255,255,.35);font-weight:600;flex-wrap:wrap;margin-top:1.5rem}
+.cta-trust span::before{content:'✓ ';color:rgba(139,92,246,.7)}
+
+/* ── FOOTER ── */
+.footer{background:var(--ink-2);padding:4rem 6vw 1.5rem;border-top:1px solid rgba(255,255,255,.06)}
+.footer-brand{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:#fff;letter-spacing:-.04em;margin-bottom:.65rem}
+.footer-brand span{color:#fb923c}
+.footer-p{font-size:13px;color:rgba(255,255,255,.4);line-height:1.7;max-width:280px;margin-bottom:1.25rem}
+.footer-link{display:block;color:rgba(255,255,255,.45);font-size:13px;margin-bottom:.45rem;transition:.15s}
+.footer-link:hover{color:rgba(255,255,255,.8);padding-left:4px}
+.footer-section{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.9rem}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.06);padding-top:1.5rem;margin-top:2.5rem;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,.3);flex-wrap:wrap;gap:.75rem}
+.socials{display:flex;gap:.5rem}
+.social{width:32px;height:32px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:rgba(255,255,255,.5);cursor:pointer;transition:.15s}
+.social:hover{background:rgba(255,255,255,.12);color:#fff}
+
+/* ── SCROLL ANIMATIONS ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ── PAGE SECTIONS NAV ── */
+.page-nav{position:fixed;right:1.5rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.4rem;z-index:100}
+.pn-dot{width:7px;height:7px;border-radius:50%;background:var(--line);cursor:pointer;transition:.2s}
+.pn-dot.active,.pn-dot:hover{background:var(--v-sat);transform:scale(1.4)}
+.pn-label{position:absolute;right:calc(100% + .6rem);top:50%;transform:translateY(-50%);background:var(--ink-2);color:#fff;font-size:11px;font-weight:600;padding:.25rem .7rem;border-radius:var(--r999);white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
+.pn-item:hover .pn-label{opacity:1}
+.pn-item{position:relative;display:flex;align-items:center}
+
+/* ── AUTH ── */
+.auth-page{min-height:100vh;background:var(--ink-2);display:flex;align-items:center;justify-content:center;padding:2rem;position:relative;overflow:hidden}
+.auth-page::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 20% 50%,rgba(124,58,237,.18) 0%,transparent 60%),radial-gradient(ellipse 40% 50% at 80% 30%,rgba(249,115,22,.1) 0%,transparent 60%)}
+.auth-card{background:var(--white);border-radius:var(--r20);padding:2.25rem;width:100%;max-width:430px;position:relative;z-index:2;box-shadow:var(--s6);border:1px solid var(--line)}
+.auth-logo-area{text-align:center;margin-bottom:1.75rem}
+.auth-logo{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--ink);letter-spacing:-.04em}
+.auth-logo span{color:var(--v-mid)}
+.auth-sub{font-size:13px;color:var(--ink-4);margin-top:.35rem}
+.form-group{margin-bottom:1rem}
+.form-label{font-size:12.5px;font-weight:600;color:var(--ink-3);display:block;margin-bottom:.4rem}
+.form-input{width:100%;border:1.5px solid var(--line);border-radius:var(--r10);padding:.6rem .9rem;font-size:13.5px;font-family:inherit;color:var(--ink);background:var(--white);transition:.15s}
+.form-input:focus{outline:none;border-color:var(--v-sat);box-shadow:0 0 0 3px rgba(139,92,246,.12)}
+.divider{text-align:center;position:relative;margin:1.1rem 0;font-size:11.5px;font-weight:600;color:var(--ink-5);text-transform:uppercase;letter-spacing:.08em}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;height:1px;background:var(--line);width:calc(50% - 24px)}
+.divider::before{left:0}.divider::after{right:0}
+
+/* ── TABS ── */
+.tabs{display:flex;background:var(--line-2);border-radius:var(--r999);padding:3px;gap:2px;margin-bottom:1.5rem}
+.tab{flex:1;padding:.45rem .9rem;border-radius:var(--r999);font-size:12.5px;font-weight:600;color:var(--ink-4);cursor:pointer;transition:.15s;text-align:center;border:none;background:transparent}
+.tab.active{background:var(--white);color:var(--ink);box-shadow:var(--s2)}
+
+/* ── NOTIFICATION ── */
+.notif-item{display:flex;align-items:flex-start;gap:.75rem;padding:.8rem .9rem;border-radius:var(--r10);cursor:pointer;transition:.15s}
+.notif-item:hover{background:var(--line-2)}
+.notif-item.unread{background:#f5f3ff}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--v-sat);flex-shrink:0;margin-top:.35rem}
+
+/* ── EVENT DETAIL ── */
+.event-detail{display:grid;grid-template-columns:1fr 380px;gap:2rem;padding:2rem 6vw}
+.detail-hero{height:360px;border-radius:var(--r20);overflow:hidden;background:var(--ink-2);display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;margin-bottom:1.5rem}
+.detail-panel{background:var(--white);border:1px solid var(--line);border-radius:var(--r20);padding:1.75rem;box-shadow:var(--s3);position:sticky;top:76px}
+.panel-price{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--ink);letter-spacing:-.04em;margin-bottom:1.25rem}
+.panel-info{background:var(--line-2);border-radius:var(--r12);padding:1rem;margin-bottom:1.25rem}
+.panel-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:.4rem 0}
+.panel-row+.panel-row{border-top:1px solid var(--line)}
+.panel-key{color:var(--ink-5);font-weight:500}
+.panel-val{color:var(--ink);font-weight:600}
+
+/* SCROLLBAR HIDE */
+.noscroll{scrollbar-width:none}
+.noscroll::-webkit-scrollbar{display:none}
+
+</style>
+</head>
+<body>
+
+<!-- Page Nav Dots -->
+<nav class="page-nav" id="pageNav">
+  <div class="pn-item"><div class="pn-dot active" onclick="scrollTo(0,0)" id="dot-0"></div><span class="pn-label">Home</span></div>
+  <div class="pn-item"><div class="pn-dot" onclick="scrollSection(1)" id="dot-1"></div><span class="pn-label">Events</span></div>
+  <div class="pn-item"><div class="pn-dot" onclick="scrollSection(2)" id="dot-2"></div><span class="pn-label">Features</span></div>
+  <div class="pn-item"><div class="pn-dot" onclick="scrollSection(3)" id="dot-3"></div><span class="pn-label">Dashboard</span></div>
+  <div class="pn-item"><div class="pn-dot" onclick="scrollSection(4)" id="dot-4"></div><span class="pn-label">Auth</span></div>
+</nav>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="nav">
+  <div class="nav-logo"><div class="nav-logo-dot"></div>EduEvents</div>
+  <div class="nav-links">
+    <a class="nav-link active" href="#">Home</a>
+    <a class="nav-link" href="#">Events</a>
+    <a class="nav-link" href="#">Open Entry</a>
+    <a class="nav-link" href="#">Prizes 🏆</a>
+    <a class="nav-link" href="#">Following ❤️</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-icon" title="Search">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+    <div class="nav-icon" title="Notifications" style="position:relative">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="nav-notif"></span>
+    </div>
+    <div class="nav-avatar">AS</div>
+    <a href="#" class="btn btn-ghost btn-sm">Sign in</a>
+    <a href="#" class="btn btn-primary btn-sm">Get started →</a>
+  </div>
+</nav>
+
+<!-- ═══ SECTION 0: HERO ═══ -->
+<section class="hero" id="sec-0">
+  <div class="hero-left">
+    <div class="tag"><span class="tag-dot"></span>Trusted by 100+ Universities · 9 Countries</div>
+    <h1 class="hero-h1">The Smarter Way to<br>Discover <em>College Events</em></h1>
+    <p class="hero-p">From intracollegiate fests to international championships — find, follow, and register for every event that matters to you.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn btn-orange btn-lg">Get started free →</a>
+      <a href="#" class="btn btn-ghost btn-lg" style="border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.8)">Browse events</a>
+    </div>
+    <div class="hero-search-wrap">
+      <div class="hero-search">
+        <svg style="margin:0 .65rem 0 1.1rem;flex-shrink:0;opacity:.4" width="15" height="15" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input placeholder="Search events, colleges, cities…">
+        <button class="search-btn">
+          <svg width="14" height="14" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Search
+        </button>
+      </div>
+      <div class="hero-pills" style="margin-top:.75rem">
+        <span style="font-size:11px;color:rgba(255,255,255,.3);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Trending:</span>
+        <span class="hero-pill">Hackathon</span>
+        <span class="hero-pill">Free Events</span>
+        <span class="hero-pill">Big Prizes</span>
+        <span class="hero-pill">National</span>
+        <span class="hero-pill">International</span>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hero-stat-n" id="cnt-events">21+</div><div class="hero-stat-l">Active Events</div></div>
+      <div><div class="hero-stat-n">100+</div><div class="hero-stat-l">Universities</div></div>
+      <div><div class="hero-stat-n">9</div><div class="hero-stat-l">Countries</div></div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="live-badge"><span class="ldot"></span>Live updates</div>
+
+    <div class="hcard">
+      <div class="hcard-row">
+        <div class="hcard-icon" style="background:linear-gradient(135deg,#1e1b4b,#312e81)">💻</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;gap:.35rem;margin-bottom:.3rem">
+            <span class="hbadge" style="background:rgba(139,92,246,.25);color:#c4b5fd">National</span>
+            <span class="hbadge" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.65)">Technical</span>
+          </div>
+          <div class="hcard-title">TechFusion Hackathon 2025</div>
+          <div class="hcard-meta">IIT Bombay · Mar 15–16</div>
+        </div>
+      </div>
+      <div class="hcard-bottom">
+        <div>
+          <div style="font-size:10px;color:rgba(255,255,255,.4);margin-bottom:.15rem">Spots left</div>
+          <div style="font-size:12px;font-weight:700;color:#34d399">47 remaining</div>
+        </div>
+        <div class="hcard-prize">🏆 ₹1,00,000</div>
+      </div>
+      <div class="hcard-bar"><div class="hcard-bar-fill" style="width:72%"></div></div>
+    </div>
+
+    <div class="hcard">
+      <div class="hcard-row">
+        <div class="hcard-icon" style="background:linear-gradient(135deg,#1a0533,#4a044e)">🎭</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;gap:.35rem;margin-bottom:.3rem">
+            <span class="hbadge" style="background:rgba(236,72,153,.25);color:#f9a8d4">Intercollegiate</span>
+            <span class="hbadge" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.65)">Cultural</span>
+          </div>
+          <div class="hcard-title">Kaleidoscope — Cultural Fest</div>
+          <div class="hcard-meta">VIT Vellore · Mar 20–22</div>
+        </div>
+      </div>
+      <div class="hcard-bottom">
+        <div>
+          <div style="font-size:10px;color:rgba(255,255,255,.4);margin-bottom:.15rem">Registration</div>
+          <div style="font-size:12px;font-weight:700;color:#fbbf24">Open now</div>
+        </div>
+        <div class="hcard-prize">🏆 ₹50,000</div>
+      </div>
+      <div class="hcard-bar"><div class="hcard-bar-fill" style="width:45%"></div></div>
+    </div>
+
+    <div class="hcard">
+      <div class="hcard-row">
+        <div class="hcard-icon" style="background:linear-gradient(135deg,#0c2340,#1e3a5f)">🌏</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;gap:.35rem;margin-bottom:.3rem">
+            <span class="hbadge" style="background:rgba(236,72,153,.15);color:#f9a8d4">International</span>
+            <span class="hbadge" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.65)">Academic</span>
+          </div>
+          <div class="hcard-title">Oxford Global Case Study</div>
+          <div class="hcard-meta">Oxford University · Apr 5</div>
+        </div>
+      </div>
+      <div class="hcard-bottom">
+        <div style="display:flex;align-items:center;gap:.35rem">
+          <div style="width:6px;height:6px;border-radius:50%;background:#f87171;animation:pulse 1s infinite"></div>
+          <span style="font-size:11px;color:rgba(255,255,255,.45);font-weight:600">Only 8 spots left!</span>
+        </div>
+        <div class="hcard-prize">£10,000</div>
+      </div>
+      <div class="hcard-bar"><div class="hcard-bar-fill" style="width:93%"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STATS BAND ═══ -->
+<div class="stats-band reveal">
+  <div>
+    <div style="font-size:1.6rem;margin-bottom:.5rem;position:relative;z-index:1">🗓</div>
+    <div class="sbn"><span>21</span>+</div>
+    <div class="sbl">Active Events</div>
+  </div>
+  <div>
+    <div style="font-size:1.6rem;margin-bottom:.5rem;position:relative;z-index:1">👥</div>
+    <div class="sbn"><span>2.4K</span>+</div>
+    <div class="sbl">Students</div>
+  </div>
+  <div>
+    <div style="font-size:1.6rem;margin-bottom:.5rem;position:relative;z-index:1">🌍</div>
+    <div class="sbn"><span>9</span></div>
+    <div class="sbl">Countries</div>
+  </div>
+  <div>
+    <div style="font-size:1.6rem;margin-bottom:.5rem;position:relative;z-index:1">🏆</div>
+    <div class="sbn">₹<span>50</span>L+</div>
+    <div class="sbl">Prize Money</div>
+  </div>
+</div>
+
+<!-- ═══ SECTION 1: EVENTS ═══ -->
+<section class="section" id="sec-1">
+  <div class="section-hd reveal">
+    <div class="section-tag">Browse Events</div>
+    <h2 class="section-h">Find your next competition</h2>
+    <p class="section-p" style="max-width:480px">Filtered by what matters most — registration type first, then level, then category</p>
+  </div>
+
+  <!-- Classification -->
+  <div class="cls-2 reveal" style="margin-top:1.5rem">
+    <div class="cls-card teal" style="--em:'🆓'">
+      <div style="position:absolute;right:-16px;top:-16px;font-size:6rem;opacity:.1">🆓</div>
+      <div class="cls-badge">Primary Category</div>
+      <h3 class="cls-h">No Registration Required</h3>
+      <p class="cls-p">Open entry events — exhibitions, open workshops, cultural shows. Just show up, no sign-up needed.</p>
+      <div class="cls-link">Browse open events <svg width="14" height="14" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+    <div class="cls-card violet">
+      <div style="position:absolute;right:-16px;top:-16px;font-size:6rem;opacity:.1">📝</div>
+      <div class="cls-badge">Primary Category</div>
+      <h3 class="cls-h">Registration Required</h3>
+      <p class="cls-p">Competitions, hackathons, and prize events with formal registration. Reserve your spot for prizes and certificates.</p>
+      <div class="cls-link">Explore competitions <svg width="14" height="14" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-5);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem">Then filter by level →</div>
+  <div class="levels-grid reveal" style="margin-bottom:2.5rem">
+    <div class="lvl"><div class="lvl-em">🏫</div><div class="lvl-n">Intracollegiate</div><div class="lvl-sub">Within your college</div></div>
+    <div class="lvl"><div class="lvl-em">🏆</div><div class="lvl-n">Intercollegiate</div><div class="lvl-sub">Multiple colleges</div></div>
+    <div class="lvl"><div class="lvl-em">🗺️</div><div class="lvl-n">State</div><div class="lvl-sub">All-state colleges</div></div>
+    <div class="lvl"><div class="lvl-em">🇮🇳</div><div class="lvl-n">National</div><div class="lvl-sub">Across India</div></div>
+    <div class="lvl"><div class="lvl-em">🌏</div><div class="lvl-n">International</div><div class="lvl-sub">Global participants</div></div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-surface reveal">
+    <div class="filter-row">
+      <span class="filter-label">Type</span>
+      <span class="chip on-em">🆓 Open Entry</span>
+      <span class="chip">📝 Registration</span>
+      <span class="chip">All</span>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Level</span>
+      <span class="chip on">All</span>
+      <span class="chip">Intracollegiate</span>
+      <span class="chip">Intercollegiate</span>
+      <span class="chip">State</span>
+      <span class="chip">National</span>
+      <span class="chip">International</span>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Category</span>
+      <span class="chip on">All</span>
+      <span class="chip">💻 Technical</span>
+      <span class="chip">🎭 Cultural</span>
+      <span class="chip">⚽ Sports</span>
+      <span class="chip">📚 Academic</span>
+      <span class="chip">🔬 Science</span>
+      <span class="chip">📊 Management</span>
+    </div>
+  </div>
+
+  <!-- Event Cards -->
+  <div class="cards-grid">
+    <!-- Card 1 -->
+    <div class="ecard reveal">
+      <div class="ecard-img" style="background:linear-gradient(135deg,#1e1b4b,#312e81)">
+        💻
+        <div class="ecard-badges">
+          <span class="b b-reg">📝 Register</span>
+          <span class="b b-national">🇮🇳 National</span>
+        </div>
+        <button class="ecard-fav">🤍</button>
+        <div style="position:absolute;bottom:.65rem;right:.75rem;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);color:#fbbf24;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;padding:.2rem .65rem;border-radius:var(--r8)">🏆 ₹1L</div>
+      </div>
+      <div class="ecard-body">
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap"><span class="b b-tech">💻 Technical</span></div>
+        <div class="ecard-title">TechFusion National Hackathon 2025</div>
+        <div class="ecard-uni"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> IIT Bombay</div>
+        <div class="ecard-meta">📍 Mumbai, India &nbsp;·&nbsp; 📅 Mar 15–16, 2025</div>
+        <div class="fill"><div class="fill-in" style="width:72%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-5);margin-top:.2rem"><span>143 registered</span><span style="font-weight:700;color:var(--emerald)">47 left</span></div>
+        <div class="ecard-price" style="color:var(--ink)">₹299</div>
+      </div>
+      <div class="ecard-foot">
+        <a href="#" class="btn btn-primary" style="flex:1;justify-content:center;border-radius:var(--r999)">View & Register →</a>
+      </div>
+    </div>
+    <!-- Card 2 -->
+    <div class="ecard reveal" style="transition-delay:.1s">
+      <div class="ecard-img" style="background:linear-gradient(135deg,#1a0533,#4a044e)">
+        🎭
+        <div class="ecard-badges">
+          <span class="b b-free">🆓 Open Entry</span>
+          <span class="b b-inter">🏆 Intercollegiate</span>
+        </div>
+        <button class="ecard-fav">❤️</button>
+      </div>
+      <div class="ecard-body">
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap"><span class="b b-cultural">🎭 Cultural</span></div>
+        <div class="ecard-title">Kaleidoscope — Annual Cultural Fest</div>
+        <div class="ecard-uni"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> VIT Vellore</div>
+        <div class="ecard-meta">📍 Vellore, India &nbsp;·&nbsp; 📅 Mar 20–22, 2025</div>
+        <div class="ecard-price" style="color:var(--emerald)">Open Entry</div>
+      </div>
+      <div class="ecard-foot">
+        <a href="#" class="btn btn-primary" style="flex:1;justify-content:center;border-radius:var(--r999)">View Details →</a>
+      </div>
+    </div>
+    <!-- Card 3 -->
+    <div class="ecard reveal" style="transition-delay:.2s">
+      <div class="ecard-img" style="background:linear-gradient(135deg,#0c2340,#1e3a5f)">
+        🌏
+        <div class="ecard-badges">
+          <span class="b b-reg">📝 Register</span>
+          <span class="b b-intl">🌏 International</span>
+        </div>
+        <button class="ecard-fav">🤍</button>
+        <div style="position:absolute;top:.65rem;right:2.75rem;background:rgba(239,68,68,.8);color:#fff;padding:.2rem .55rem;border-radius:var(--r6);font-size:10px;font-weight:700">🔴 8 left!</div>
+      </div>
+      <div class="ecard-body">
+        <div style="display:flex;gap:.35rem;flex-wrap:wrap"><span class="b" style="background:#e0f2fe;color:#075985">📚 Academic</span></div>
+        <div class="ecard-title">Oxford Global Case Study Competition</div>
+        <div class="ecard-uni"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Oxford University</div>
+        <div class="ecard-meta">📍 Oxford, UK &nbsp;·&nbsp; 📅 Apr 5, 2025</div>
+        <div class="fill"><div class="fill-in" style="width:93%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-5);margin-top:.2rem"><span>184 registered</span><span style="font-weight:700;color:var(--rose)">8 left!</span></div>
+        <div class="ecard-price" style="color:var(--ink)">£75</div>
+      </div>
+      <div class="ecard-foot">
+        <a href="#" class="btn btn-primary" style="flex:1;justify-content:center;border-radius:var(--r999)">View & Register →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="section-alt" id="sec-2">
+  <div class="section-hd reveal" style="text-align:center;max-width:520px;margin:0 auto 2.5rem">
+    <div class="section-tag" style="justify-content:center">Platform Features</div>
+    <h2 class="section-h">Everything you need, built in</h2>
+    <p class="section-p">One platform for discovery, following, registration, payment, and results</p>
+  </div>
+  <div class="features-grid reveal" style="margin:0 6vw">
+    <div class="feat a"><div class="feat-icon" style="background:#ede9fe">🔔</div><div class="feat-title">Smart Notifications</div><div class="feat-p">Follow colleges and get instant alerts when they post events. Filter by category, level, or prize amount.</div></div>
+    <div class="feat b"><div class="feat-icon" style="background:#ffedd5">🎨</div><div class="feat-title">Poster View</div><div class="feat-p">Browse events as beautiful 3:4 visual posters — like scrolling an Insta feed for college events.</div></div>
+    <div class="feat c"><div class="feat-icon" style="background:#d1fae5">💳</div><div class="feat-title">Secure Payments</div><div class="feat-p">UPI, Card, Net Banking, Wallet. SC-ST 50% discount and student discounts applied automatically.</div></div>
+    <div class="feat d"><div class="feat-icon" style="background:#e0f2fe">📄</div><div class="feat-title">PDF Certificates</div><div class="feat-p">Auto-generated certificates for winners and participants. Download or share instantly.</div></div>
+    <div class="feat e"><div class="feat-icon" style="background:#fce7f3">❤️</div><div class="feat-title">Favorites & Following</div><div class="feat-p">Save events, follow colleges, see their event feeds in a clean following tab.</div></div>
+    <div class="feat f"><div class="feat-icon" style="background:#f5f3ff">📊</div><div class="feat-title">5-Level System</div><div class="feat-p">Intra → Inter → State → National → International. Every event is precisely classified.</div></div>
+    <div class="feat g"><div class="feat-icon" style="background:#dcfce7">🌍</div><div class="feat-title">9 Countries</div><div class="feat-p">India, UK, Germany, Japan, Singapore, Canada, France, China, South Korea.</div></div>
+    <div class="feat h"><div class="feat-icon" style="background:#fef3c7">🏆</div><div class="feat-title">Winner Boards</div><div class="feat-p">Admin announces winners with prizes. Students get notified and receive winner certificates.</div></div>
+  </div>
+
+  <!-- How It Works -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center;margin:4rem 6vw 0">
+    <div class="reveal">
+      <div class="section-tag">Simple Process</div>
+      <h2 class="section-h" style="margin-bottom:1.75rem">How EduEvents works</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-n" style="background:#ede9fe;color:#5b21b6">01</div>
+          <div><div class="step-title">Discover</div><div class="step-p">Search and filter events by level, category, country, or budget. Use poster view for visual browsing.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-n" style="background:#ccfbf1;color:#0f766e">02</div>
+          <div><div class="step-title">Follow & Favorite</div><div class="step-p">Follow colleges you like. Get notified instantly when they post new events. Save events to favorites.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-n" style="background:#ffedd5;color:#c2410c">03</div>
+          <div><div class="step-title">Register & Pay</div><div class="step-p">Choose your category, pay in seconds, get your booking ID and confirmation email instantly.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:.15s">
+      <div class="mockup">
+        <div class="mockup-chrome">
+          <div class="mockup-dot" style="background:#ef4444"></div>
+          <div class="mockup-dot" style="background:#f59e0b"></div>
+          <div class="mockup-dot" style="background:#22c55e"></div>
+          <div style="flex:1;background:rgba(255,255,255,.06);border-radius:3px;height:9px;margin-left:.5rem;margin-top:1px"></div>
+        </div>
+        <div class="mockup-grid">
+          <div class="mcard"><div class="mcard-em">💻</div><div class="mcard-t">National Hackathon</div><div class="mcard-m">📅 Mar 15</div><div class="mcard-p" style="color:#a5b4fc">₹1,00,000</div></div>
+          <div class="mcard"><div class="mcard-em">🎭</div><div class="mcard-t">Cultural Fest</div><div class="mcard-m">📅 Mar 20</div><div class="mcard-p" style="color:#34d399">Open Entry</div></div>
+          <div class="mcard"><div class="mcard-em">⚽</div><div class="mcard-t">Sports Meet</div><div class="mcard-m">📅 Apr 1</div><div class="mcard-p" style="color:#fbbf24">₹25,000</div></div>
+          <div class="mcard"><div class="mcard-em">📚</div><div class="mcard-t">Research Conf.</div><div class="mcard-m">📅 Apr 10</div><div class="mcard-p" style="color:#34d399">FREE</div></div>
+        </div>
+        <div class="mock-reg">
+          <div>
+            <div style="font-size:10px;color:rgba(255,255,255,.35);margin-bottom:.2rem;text-transform:uppercase;letter-spacing:.05em">National Hackathon · Booking</div>
+            <div style="font-family:monospace;font-size:12px;color:#a5b4fc;font-weight:700">EVI8F2X4K</div>
+          </div>
+          <div class="mock-badge-ok">✓ Confirmed</div>
+        </div>
+        <div class="mock-toast">
+          <div class="mock-toast-icon">🔔</div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#fff">Oxford posted a new event</div>
+            <div style="font-size:10px;color:rgba(255,255,255,.35)">A college you follow · just now</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SECTION 3: ADMIN DASHBOARD ═══ -->
+<section style="padding:3rem 0 0;background:var(--paper)" id="sec-3">
+  <div style="padding:0 6vw;margin-bottom:1.5rem">
+    <div class="section-tag reveal">Admin Dashboard</div>
+    <h2 class="section-h reveal">Powerful management tools</h2>
+  </div>
+  <div class="admin-wrap reveal">
+    <div class="sidebar">
+      <div class="sidebar-logo">Edu<span>Events</span> Admin</div>
+      <div class="s-section">Overview</div>
+      <div class="s-link active"><span class="ico">⚡</span> Dashboard</div>
+      <div class="s-link"><span class="ico">🗓</span> Events</div>
+      <div class="s-link"><span class="ico">👥</span> Students</div>
+      <div class="s-section">Manage</div>
+      <div class="s-link"><span class="ico">🎫</span> Registrations</div>
+      <div class="s-link"><span class="ico">🏆</span> Winners</div>
+      <div class="s-link"><span class="ico">📢</span> Announcements</div>
+      <div class="s-section">System</div>
+      <div class="s-link"><span class="ico">📊</span> Analytics</div>
+      <div class="s-link"><span class="ico">⚙️</span> Settings</div>
+    </div>
+    <div class="admin-main">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.75rem;flex-wrap:wrap;gap:1rem">
+        <div>
+          <h2 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--ink);letter-spacing:-.04em">Good morning, Admin 👋</h2>
+          <p style="font-size:13px;color:var(--ink-5);margin-top:.2rem">Here's what's happening with your events today</p>
+        </div>
+        <a href="#" class="btn btn-primary">+ Create Event</a>
+      </div>
+      <!-- KPIs -->
+      <div class="kpi-row">
+        <div class="kpi v"><div class="kpi-icon">🗓</div><div class="kpi-n">21</div><div class="kpi-l">Active Events</div><div class="kpi-delta up">↑ 3 this week</div></div>
+        <div class="kpi am"><div class="kpi-icon">👥</div><div class="kpi-n">2,481</div><div class="kpi-l">Total Students</div><div class="kpi-delta up">↑ 12% vs last mo.</div></div>
+        <div class="kpi em"><div class="kpi-icon">🎫</div><div class="kpi-n">847</div><div class="kpi-l">Registrations</div><div class="kpi-delta up">↑ 8% today</div></div>
+        <div class="kpi sk"><div class="kpi-icon">💰</div><div class="kpi-n">₹4.2L</div><div class="kpi-l">Revenue</div><div class="kpi-delta up">↑ 22% this mo.</div></div>
+      </div>
+      <!-- Level strip -->
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;margin-bottom:1.5rem">
+        <div style="background:var(--white);border:1px solid var(--line);border-radius:var(--r12);padding:1rem;text-align:center"><div style="font-size:1.5rem;margin-bottom:.3rem">🏫</div><div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--ink)">6</div><div style="font-size:10.5px;color:var(--ink-5);font-weight:600;text-transform:uppercase;letter-spacing:.04em">Intra</div></div>
+        <div style="background:var(--white);border:1px solid var(--line);border-radius:var(--r12);padding:1rem;text-align:center"><div style="font-size:1.5rem;margin-bottom:.3rem">🏆</div><div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--ink)">8</div><div style="font-size:10.5px;color:var(--ink-5);font-weight:600;text-transform:uppercase;letter-spacing:.04em">Inter</div></div>
+        <div style="background:var(--white);border:1px solid var(--line);border-radius:var(--r12);padding:1rem;text-align:center"><div style="font-size:1.5rem;margin-bottom:.3rem">🗺️</div><div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--ink)">3</div><div style="font-size:10.5px;color:var(--ink-5);font-weight:600;text-transform:uppercase;letter-spacing:.04em">State</div></div>
+        <div style="background:var(--white);border:1px solid var(--line);border-radius:var(--r12);padding:1rem;text-align:center"><div style="font-size:1.5rem;margin-bottom:.3rem">🇮🇳</div><div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--ink)">3</div><div style="font-size:10.5px;color:var(--ink-5);font-weight:600;text-transform:uppercase;letter-spacing:.04em">National</div></div>
+        <div style="background:var(--white);border:1px solid var(--line);border-radius:var(--r12);padding:1rem;text-align:center"><div style="font-size:1.5rem;margin-bottom:.3rem">🌏</div><div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--ink)">1</div><div style="font-size:10.5px;color:var(--ink-5);font-weight:600;text-transform:uppercase;letter-spacing:.04em">Intl</div></div>
+      </div>
+      <!-- Recent registrations table -->
+      <div style="background:var(--white);border:1px solid var(--line);border-radius:var(--r16);overflow:hidden">
+        <div style="padding:1.1rem 1.25rem;border-bottom:1px solid var(--line-2);display:flex;justify-content:space-between;align-items:center">
+          <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">Recent Registrations</span>
+          <a href="#" class="btn btn-ghost btn-sm">View all →</a>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Student</th><th>Event</th><th>Level</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><div style="display:flex;align-items:center;gap:.6rem"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700">AS</div><span>Arjun Sharma</span></div></td><td>TechFusion Hackathon</td><td><span class="b b-national">National</span></td><td>₹299</td><td><span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:var(--r999);font-size:11px;font-weight:700">✓ Paid</span></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:.6rem"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0d9488,#10b981);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700">PM</div><span>Priya Menon</span></div></td><td>Oxford Case Study</td><td><span class="b b-intl">International</span></td><td>£75</td><td><span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:var(--r999);font-size:11px;font-weight:700">✓ Paid</span></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:.6rem"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f97316,#fb923c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700">RG</div><span>Rahul Gupta</span></div></td><td>Kaleidoscope Fest</td><td><span class="b b-inter">Intercollegiate</span></td><td>FREE</td><td><span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:var(--r999);font-size:11px;font-weight:700">✓ Confirmed</span></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:.6rem"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0284c7,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700">SJ</div><span>Sara Joshi</span></div></td><td>State Debate Championship</td><td><span class="b b-state">State</span></td><td>₹149</td><td><span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:var(--r999);font-size:11px;font-weight:700">⏳ Pending</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SECTION 4: AUTH ═══ -->
+<section class="section" style="background:var(--paper)" id="sec-4">
+  <div style="text-align:center;margin-bottom:2.5rem">
+    <div class="section-tag reveal" style="justify-content:center">Authentication</div>
+    <h2 class="section-h reveal">Clean, secure login screens</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;max-width:900px;margin:0 auto">
+    <!-- Login -->
+    <div class="auth-card reveal" style="position:relative;z-index:2;box-shadow:0 20px 60px rgba(15,23,42,.15);border:1px solid var(--line)">
+      <div class="auth-logo-area">
+        <div class="auth-logo">Edu<span>Events</span></div>
+        <div class="auth-sub">Welcome back — sign in to continue</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" type="email" placeholder="arjun@iitbombay.ac.in">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" placeholder="••••••••">
+      </div>
+      <a href="#" class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:1rem;padding:.65rem">Sign in →</a>
+      <div class="divider">or</div>
+      <div style="text-align:center;font-size:12.5px;color:var(--ink-4);margin-top:.75rem">Don't have an account? <a href="#" style="color:var(--v-mid);font-weight:700">Register free</a></div>
+    </div>
+    <!-- Register -->
+    <div class="auth-card reveal" style="transition-delay:.1s;position:relative;z-index:2;box-shadow:0 20px 60px rgba(15,23,42,.15);border:1px solid var(--line)">
+      <div class="auth-logo-area">
+        <div class="auth-logo">Create account</div>
+        <div class="auth-sub">Join 2,400+ students on the platform</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+        <div class="form-group"><label class="form-label">First name</label><input class="form-input" placeholder="Arjun"></div>
+        <div class="form-group"><label class="form-label">Last name</label><input class="form-input" placeholder="Sharma"></div>
+      </div>
+      <div class="form-group"><label class="form-label">University</label><input class="form-input" placeholder="IIT Bombay"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="you@university.edu"></div>
+      <a href="#" class="btn btn-orange" style="width:100%;justify-content:center;margin-bottom:.75rem;padding:.65rem">Create free account →</a>
+      <div style="text-align:center;font-size:11.5px;color:var(--ink-5)">Already have an account? <a href="#" style="color:var(--v-mid);font-weight:700">Sign in</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA BAND ═══ -->
+<div class="cta-band reveal">
+  <div style="position:relative;z-index:1">
+    <div style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.3);color:#c4b5fd;padding:.3rem .9rem;border-radius:var(--r999);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1.25rem">
+      <span style="width:5px;height:5px;border-radius:50%;background:#c4b5fd;animation:pulse 1.5s infinite"></span>
+      Join 2,400+ students already on EduEvents
+    </div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:clamp(1.75rem,3.5vw,2.75rem);font-weight:800;color:#fff;letter-spacing:-.04em;line-height:1.1;margin-bottom:1rem">
+      Ready to compete, connect,<br>and <span style="background:linear-gradient(135deg,#fb923c,#f97316,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">win big?</span>
+    </h2>
+    <p style="color:rgba(255,255,255,.5);font-size:14.5px;max-width:420px;margin:0 auto 2rem;line-height:1.7">Create your free account, set preferences, and start discovering events that match your passion.</p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem">
+      <a href="#" class="btn btn-orange btn-lg">Create free account →</a>
+      <a href="#" class="btn" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:var(--r999);padding:.7rem 1.5rem;font-size:14.5px">Browse events</a>
+    </div>
+    <div class="cta-trust">
+      <span>Free to join</span>
+      <span>No spam, ever</span>
+      <span>SSL encrypted</span>
+      <span>Cancel anytime</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2rem">
+    <div>
+      <div class="footer-brand">EduEvents<span>.</span></div>
+      <p class="footer-p">The professional platform for college event discovery, registration, and management across 9 countries.</p>
+      <div class="socials">
+        <div class="social">in</div>
+        <div class="social">𝕏</div>
+        <div class="social">▶</div>
+        <div class="social">📸</div>
+      </div>
+    </div>
+    <div>
+      <div class="footer-section">Events</div>
+      <a href="#" class="footer-link">Intracollegiate</a>
+      <a href="#" class="footer-link">Intercollegiate</a>
+      <a href="#" class="footer-link">State Level</a>
+      <a href="#" class="footer-link">National</a>
+      <a href="#" class="footer-link">International</a>
+    </div>
+    <div>
+      <div class="footer-section">Categories</div>
+      <a href="#" class="footer-link">Technical</a>
+      <a href="#" class="footer-link">Cultural</a>
+      <a href="#" class="footer-link">Sports</a>
+      <a href="#" class="footer-link">Academic</a>
+      <a href="#" class="footer-link">Science</a>
+    </div>
+    <div>
+      <div class="footer-section">Countries</div>
+      <a href="#" class="footer-link">🇮🇳 India</a>
+      <a href="#" class="footer-link">🇬🇧 United Kingdom</a>
+      <a href="#" class="footer-link">🇩🇪 Germany</a>
+      <a href="#" class="footer-link">🇯🇵 Japan</a>
+      <a href="#" class="footer-link">🇸🇬 Singapore</a>
+    </div>
+    <div>
+      <div class="footer-section">Account</div>
+      <a href="#" class="footer-link">Create Account</a>
+      <a href="#" class="footer-link">Student Login</a>
+      <a href="#" class="footer-link">Admin Portal</a>
+      <a href="#" class="footer-link">Preferences</a>
+      <a href="#" class="footer-link">API Docs</a>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:var(--r12);padding:1.5rem">
+    <div style="text-align:center">
+      <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:#fff;letter-spacing:-.04em;margin-bottom:.2rem">9</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em">Countries</div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:#fff;letter-spacing:-.04em;margin-bottom:.2rem">100+</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em">Universities</div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:#fff;letter-spacing:-.04em;margin-bottom:.2rem">21+</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em">Live Events</div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:#fff;letter-spacing:-.04em;margin-bottom:.2rem">5</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.06em">Event Levels</div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2025 EduEvents · <a href="#" style="color:rgba(255,255,255,.3)">Privacy</a> · <a href="#" style="color:rgba(255,255,255,.3)">Terms</a> · <a href="#" style="color:rgba(255,255,255,.3)">Cookies</a></div>
+    <div>🇮🇳 🇬🇧 🇩🇪 🇯🇵 🇸🇬 🇨🇦 🇫🇷 🇨🇳 🇰🇷</div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+// Page nav dots
+const sections = ['sec-0','sec-1','sec-2','sec-3','sec-4'];
+const sectionEls = sections.map(id => document.getElementById(id)).filter(Boolean);
+
+function scrollSection(i) {
+  sectionEls[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+const scrollObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      const idx = sectionEls.indexOf(e.target);
+      document.querySelectorAll('.pn-dot').forEach((d,i) => d.classList.toggle('active', i===idx));
+    }
+  });
+}, { threshold: 0.3 });
+sectionEls.forEach(s => scrollObs.observe(s));
+
+// Chip interaction
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', function() {
+    const row = this.closest('.filter-row');
+    row.querySelectorAll('.chip').forEach(c => c.classList.remove('on','on-em'));
+    this.classList.add('on');
+  });
+});
+
+// Fav toggle
+document.querySelectorAll('.ecard-fav').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    const on = this.textContent === '❤️';
+    this.textContent = on ? '🤍' : '❤️';
+    this.style.transform = 'scale(1.3)';
+    setTimeout(() => this.style.transform = '', 200);
+  });
+});
+
+// Level hover
+document.querySelectorAll('.lvl').forEach(l => {
+  l.addEventListener('mouseenter', function() { this.style.borderColor = '#8b5cf6'; });
+  l.addEventListener('mouseleave', function() { this.style.borderColor = ''; });
+});
+</script>
+</body>
+</html>

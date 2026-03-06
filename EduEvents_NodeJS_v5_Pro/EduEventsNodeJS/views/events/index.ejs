@@ -1,0 +1,140 @@
+<%- include('../partials/header') %>
+<div class="container" style="padding-top:1.65rem;padding-bottom:3rem">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h1 class="page-title">Browse Events</h1>
+      <p class="page-sub"><%= total %> event<%= total!==1?'s':'' %><% if(q||level||category||country||reg){ %> matching your filters · <a href="/events" style="color:var(--v);font-weight:600;font-size:13px">Clear all</a><% } %></p>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+      <div class="view-tgl">
+        <button class="vbtn on" id="vg" onclick="setView('grid')"><i class="bi bi-grid-3x3-gap"></i> Grid</button>
+        <button class="vbtn" id="vp" onclick="setView('poster')"><i class="bi bi-grid"></i> Poster</button>
+        <button class="vbtn" id="vl" onclick="setView('list')"><i class="bi bi-list-ul"></i> List</button>
+      </div>
+      <select onchange="location.href=this.value" class="form-select" style="width:145px;padding:.38rem .8rem;font-size:12.5px;border-radius:var(--r6)">
+        <option value="">Sort by…</option>
+        <option value="<%=buildUrl({sort:'date'})%>">Date</option>
+        <option value="<%=buildUrl({sort:'prize'})%>">Prize Pool</option>
+        <option value="<%=buildUrl({sort:'popular'})%>">Popular</option>
+        <option value="<%=buildUrl({sort:'fee_asc'})%>">Fee Low→High</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="f-row">
+      <span class="f-label">Type</span>
+      <a href="<%=buildUrl({reg:''})%>" class="chip<%=!reg?' on':''%>">All Events</a>
+      <a href="<%=buildUrl({reg:'no'})%>" class="chip<%=reg==='no'?' on-em':''%>">🆓 Open Entry</a>
+      <a href="<%=buildUrl({reg:'yes'})%>" class="chip<%=reg==='yes'?' on':''%>">📝 Registration Required</a>
+    </div>
+    <div class="f-row">
+      <span class="f-label">Level</span>
+      <a href="<%=buildUrl({level:''})%>" class="chip<%=!level?' on':''%>">All</a>
+      <% ['Intracollegiate','Intercollegiate','State','National','International'].forEach(lv=>{ %>
+      <a href="<%=buildUrl({level:lv})%>" class="chip<%=level===lv?' on':''%>"><%=lv%></a>
+      <% }) %>
+    </div>
+    <div class="f-row">
+      <span class="f-label">Category</span>
+      <a href="<%=buildUrl({category:''})%>" class="chip<%=!category?' on':''%>">All</a>
+      <% ['Technical','Cultural','Sports','Academic','Science','Law','Management'].forEach(cat=>{ %>
+      <a href="<%=buildUrl({category:cat})%>" class="chip<%=category===cat?' on':''%>"><%=cat%></a>
+      <% }) %>
+    </div>
+    <div class="f-row" style="gap:.55rem">
+      <span class="f-label">Country</span>
+      <div style="display:flex;gap:.35rem;overflow-x:auto;flex:1;scrollbar-width:none">
+        <a href="<%=buildUrl({country:''})%>" class="chip<%=!country?' on':''%>" style="flex-shrink:0">🌐 All</a>
+        <% (countries||[]).forEach(c=>{ %><a href="<%=buildUrl({country:c.code})%>" class="chip<%=country===c.code?' on':''%>" style="flex-shrink:0"><%=c.flag%> <%=c.name%></a><% }) %>
+      </div>
+      <form action="/events" method="GET" style="display:flex;gap:.38rem;flex-shrink:0">
+        <div class="i-wrap"><i class="i-ico bi bi-search"></i><input name="q" class="form-input" style="width:188px;padding:.4rem .8rem .4rem 2.1rem;border-radius:var(--r6);font-size:12.5px" placeholder="Search…" value="<%=q||''%>"></div>
+        <button type="submit" class="btn btn-v btn-sm" style="border-radius:var(--r6)"><i class="bi bi-search"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div id="view-grid">
+    <% if(!events||!events.length){ %>
+    <div class="empty-state"><div class="e-ico">🔍</div><div class="e-t">No events found</div><div class="e-s"><a href="/events">Clear filters</a> to see all events</div></div>
+    <% } else { %>
+    <div class="row g-3">
+      <% events.forEach(ev=>{ %>
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="event-card h-100">
+          <div class="ec-img">
+            <% if(ev.banner_image||ev.poster_image){ %><img src="<%=ev.banner_image||ev.poster_image%>" alt="<%=ev.title%>"><% } else { %>
+            <div class="ec-placeholder"><%={'Technical':'💻','Cultural':'🎭','Sports':'⚽','Academic':'📚','Science':'🔬','Law':'⚖️','Management':'📊'}[ev.category]||'🎓'%></div>
+            <% } %>
+            <div style="position:absolute;top:.55rem;left:.55rem"><span class="badge badge-<%=ev.registration_required==='no'?'free':'reg'%>"><%=ev.registration_required==='no'?'🆓 Open':'📝 Reg'%></span></div>
+            <% if(student){ %><button class="p-fav fav-btn <%=ev.is_favorite?'on':''%>" data-event-id="<%=ev.id%>"><%=ev.is_favorite?'❤️':'🤍'%></button><% } %>
+            <% if(ev.prize_pool>0){ %><div style="position:absolute;bottom:.55rem;right:.6rem;background:rgba(10,10,20,.7);color:#fbbf24;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;padding:.2rem .55rem;border-radius:var(--r0)">🏆 ₹<%=(parseInt(ev.prize_pool)/1000).toFixed(0)%>K</div><% } %>
+          </div>
+          <div class="ec-body">
+            <div style="display:flex;gap:.28rem;flex-wrap:wrap"><span class="badge badge-<%=ev.event_level%>"><%=ev.event_level%></span><span class="badge badge-<%=ev.category%>"><%=ev.category%></span></div>
+            <div class="ec-title"><%=ev.title%></div>
+            <div class="ec-meta"><i class="bi bi-building"></i> <%=ev.uni_name||ev.organizer_name%></div>
+            <div class="ec-meta"><i class="bi bi-geo-alt"></i> <%=ev.city%>, <%=ev.country_name%></div>
+            <div class="ec-meta"><i class="bi bi-calendar3"></i> <%=ev.start_date%></div>
+            <% if(ev.registration_required==='yes'&&ev.max_capacity){ %><div style="margin-top:.48rem"><div class="prog"><div class="prog-fill" style="width:<%=ev.fill_pct||0%>%"></div></div><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text4);margin-top:.22rem"><span><%=ev.registered_count||0%> joined</span><span style="font-weight:700;color:<%=(ev.spots_left||0)<20?'var(--ro)':'var(--em)'%>"><%=ev.spots_left||0%> left</span></div></div><% } %>
+            <div class="ec-price <%=ev.reg_fee==0||ev.registration_required==='no'?'open':''%>" style="font-size:1.05rem"><%=ev.registration_required==='no'?'Open Entry':ev.reg_fee==0?'FREE':'₹'+parseInt(ev.reg_fee).toLocaleString('en-IN')%></div>
+          </div>
+          <div class="ec-foot"><a href="/events/<%=ev.id%>" class="btn btn-v w-100 justify-content-center btn-sm" style="border-radius:var(--r6)">View Details →</a></div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- POSTER -->
+  <div id="view-poster" style="display:none">
+    <% if(!events||!events.length){ %><div class="empty-state"><div class="e-ico">🎨</div><div class="e-t">No events</div></div>
+    <% } else { %>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.85rem">
+      <% events.forEach(ev=>{ %>
+      <a href="/events/<%=ev.id%>" style="text-decoration:none" class="poster-card">
+        <% if(ev.poster_image||ev.banner_image){ %><img src="<%=ev.poster_image||ev.banner_image%>" alt="<%=ev.title%>"><% } else { %><div class="poster-no"><div style="font-size:2.6rem;opacity:.3;margin-bottom:.6rem"><%={'Technical':'💻','Cultural':'🎭','Sports':'⚽','Academic':'📚','Science':'🔬','Law':'⚖️','Management':'📊'}[ev.category]||'🎓'%></div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:rgba(255,255,255,.85);line-height:1.35"><%=ev.title%></div></div><% } %>
+        <div class="p-top-b"><span class="badge badge-<%=ev.registration_required==='no'?'free':'reg'%>"><%=ev.registration_required==='no'?'🆓':'📝'%></span></div>
+        <% if(student){ %><button class="p-fav fav-btn <%=ev.is_favorite?'on':''%>" data-event-id="<%=ev.id%>" onclick="event.preventDefault();event.stopPropagation()"><%=ev.is_favorite?'❤️':'🤍'%></button><% } %>
+        <div class="poster-ov"><div class="poster-t"><%=ev.title%></div><div class="poster-m"><%=ev.city%> · <%=ev.start_date%></div><div class="poster-p"><%=ev.registration_required==='no'?'Open Entry':ev.reg_fee==0?'FREE':'₹'+parseInt(ev.reg_fee).toLocaleString('en-IN')%></div></div>
+      </a>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- LIST -->
+  <div id="view-list" style="display:none">
+    <% if(!events||!events.length){ %><div class="empty-state"><div class="e-ico">📋</div><div class="e-t">No events</div></div>
+    <% } else { %>
+    <div style="display:flex;flex-direction:column;gap:.42rem">
+      <% events.forEach(ev=>{ %>
+      <a href="/events/<%=ev.id%>" style="text-decoration:none">
+        <div style="background:var(--sur);border:1px solid var(--bdr);border-radius:var(--r2);padding:.85rem 1.1rem;display:flex;align-items:center;gap:.95rem;transition:all .18s var(--ease)" onmouseover="this.style.borderColor='rgba(91,76,245,.25)';this.style.boxShadow='var(--s3)'" onmouseout="this.style.borderColor='var(--bdr)';this.style.boxShadow=''">
+          <div style="width:48px;height:48px;border-radius:var(--r2);background:linear-gradient(135deg,var(--ink-2),var(--ink-3));display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;overflow:hidden"><% if(ev.poster_image||ev.banner_image){ %><img src="<%=ev.poster_image||ev.banner_image%>" style="width:100%;height:100%;object-fit:cover"><% } else { %><%={'Technical':'💻','Cultural':'🎭','Sports':'⚽','Academic':'📚','Science':'🔬','Law':'⚖️','Management':'📊'}[ev.category]||'🎓'%><% } %></div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;gap:.25rem;flex-wrap:wrap;margin-bottom:.25rem"><span class="badge badge-<%=ev.registration_required==='no'?'free':'reg'%>"><%=ev.registration_required==='no'?'🆓 Open':'📝 Reg'%></span><span class="badge badge-<%=ev.event_level%>"><%=ev.event_level%></span><span class="badge badge-<%=ev.category%>"><%=ev.category%></span></div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%=ev.title%></div>
+            <div style="font-size:11px;color:var(--text4);margin-top:.18rem;display:flex;gap:.75rem;flex-wrap:wrap"><span>🏛 <%=ev.uni_name||ev.organizer_name%></span><span>📍 <%=ev.city%></span><span>📅 <%=ev.start_date%></span></div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:<%=ev.reg_fee==0||ev.registration_required==='no'?'var(--em)':'var(--text)'%>"><%=ev.registration_required==='no'?'Open':ev.reg_fee==0?'FREE':'₹'+parseInt(ev.reg_fee).toLocaleString('en-IN')%></div>
+            <% if(ev.spots_left<20&&ev.registration_required==='yes'){ %><div style="font-size:10px;color:var(--ro);font-weight:700;margin-top:.15rem"><%=ev.spots_left%> left</div><% } %>
+          </div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+
+  <% if(totalPages>1){ %><div style="display:flex;justify-content:center;gap:.4rem;margin-top:2rem"><% for(let p=0;p<totalPages;p++){ %><a href="<%=buildUrl({page:p})%>" style="width:34px;height:34px;border-radius:var(--r2);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;text-decoration:none;<%=p===(parseInt(req_page)||0)?'background:var(--v);color:#fff':'background:var(--sur);border:1px solid var(--bdr);color:var(--text3)'%>"><%=p+1%></a><% } %></div><% } %>
+</div>
+<script>
+function setView(v){['grid','poster','list'].forEach(n=>{document.getElementById('view-'+n).style.display=n===v?'block':'none';document.getElementById('v'+n[0]).classList.toggle('on',n===v)});localStorage.setItem('ev_v',v)}
+const sv=localStorage.getItem('ev_v');if(sv)setView(sv);
+</script>
+<%- include('../partials/footer') %>

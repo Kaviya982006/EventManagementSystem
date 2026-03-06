@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Registrations – Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head><body>
+<nav class="edu-navbar navbar" style="padding:.6rem 1.5rem"><a class="navbar-brand" href="/">🎓 Edu<span style="color:var(--gold-light)">Events</span></a><form action="/auth/logout" method="POST"><button class="btn-outline-edu" style="color:#fff;border-color:rgba(255,255,255,.4);padding:.4rem 1rem;font-size:13px">Logout</button></form></nav>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-logo">🎓 Admin Panel</div>
+    <a href="/admin/dashboard" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+    <a href="/admin/events" class="sidebar-link"><span class="icon">🗓</span> All Events</a>
+    <a href="/admin/events/create" class="sidebar-link"><span class="icon">➕</span> Create Event</a>
+    <a href="/admin/winners" class="sidebar-link"><span class="icon">🏆</span> Winners</a>
+    <a href="/admin/registrations" class="sidebar-link active"><span class="icon">🎫</span> Registrations</a>
+    <a href="/admin/students" class="sidebar-link"><span class="icon">👥</span> Students</a>
+    <a href="/admin/announcements" class="sidebar-link"><span class="icon">📢</span> Announcements</a>
+  </aside>
+  <main class="admin-main">
+    <%if(success&&success.length){%><div class="flash-success">✅ <%=success[0]%></div><%}%>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="section-title mb-0">🎫 Registrations</h2>
+      <div style="display:flex;gap:.5rem;align-items:center">
+        <span style="font-size:14px;color:var(--text3)">Total: <strong><%=totals.count%></strong> · Revenue: <strong style="color:var(--success)">₹<%=totals.revenue.toFixed(0)%></strong></span>
+      </div>
+    </div>
+    <form method="GET" class="filter-panel">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5"><input name="q" class="form-control" placeholder="Search name, email, booking ID…" value="<%=filters.q||''%>"></div>
+        <div class="col-md-4">
+          <select name="event_id" class="form-select">
+            <option value="">All Events</option>
+            <%events.forEach(ev=>{%><option value="<%=ev.id%>" <%=parseInt(filters.event_id)===ev.id?'selected':''%>><%=ev.title%></option><%})%>
+          </select>
+        </div>
+        <div class="col-md-3"><button type="submit" class="btn-primary-edu w-100 justify-content-center">Filter</button></div>
+      </div>
+    </form>
+    <div class="edu-card" style="overflow-x:auto">
+      <table class="edu-table">
+        <thead><tr><th>Booking ID</th><th>Student</th><th>Event</th><th>Category</th><th>Paid</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>
+          <%registrations.forEach(r=>{%>
+          <tr>
+            <td><span class="booking-id"><%=r.booking_id%></span></td>
+            <td><div style="font-weight:700;font-size:13px"><%=r.student_name%></div><div style="font-size:11px;color:var(--text3)"><%=r.student_email%></div><div style="font-size:11px;color:var(--text3)"><%=r.student_college%></div></td>
+            <td><div style="font-weight:600;font-size:13px;max-width:160px"><%=r.event_title%></div><span class="badge-level badge-<%=r.event_level%>" style="font-size:10px"><%=r.event_level%></span></td>
+            <td><span class="badge-cat badge-<%=r.category%>" style="font-size:11px"><%=r.category%></span></td>
+            <td style="font-weight:700;color:<%=r.total_paid>0?'var(--success)':'var(--accent)'%>"><%=r.total_paid>0?'₹'+r.total_paid:'Free'%></td>
+            <td><span style="background:<%=r.status==='confirmed'?'#dcfce7':r.status==='attended'?'#e3f2fd':'#fee2e2'%>;color:<%=r.status==='confirmed'?'#166534':r.status==='attended'?'#1e40af':'#991b1b'%>;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700"><%=r.status%></span></td>
+            <td style="font-size:11px;color:var(--text3)"><%=new Date(r.registered_at).toLocaleDateString('en-IN')%></td>
+            <td><button class="attend-btn" data-id="<%=r.id%>" style="background:<%=r.attendance_marked?'#dcfce7':'var(--surface2)'%>;color:<%=r.attendance_marked?'#166534':'var(--text2)'%>;border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer" <%=r.attendance_marked?'disabled':''%>><%=r.attendance_marked?'✅ Done':'Mark Present'%></button></td>
+          </tr>
+          <%})%>
+        </tbody>
+      </table>
+      <%if(!registrations.length){%><div style="text-align:center;padding:3rem;color:var(--text3)">No registrations found.</div><%}%>
+    </div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+</body></html>

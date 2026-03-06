@@ -1,0 +1,62 @@
+<footer class="edu-footer">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <div class="footer-brand">EduEvents<span>.</span></div>
+        <p style="font-size:13.5px;color:rgba(255,255,255,.45);line-height:1.75;max-width:300px;margin-bottom:1.4rem">The professional platform for college event discovery, registration, and management. Covering 9 countries and 100+ universities.</p>
+        <div style="display:flex;gap:.55rem">
+          <% [['bi-linkedin'],['bi-twitter-x'],['bi-instagram'],['bi-facebook'],['bi-youtube']].forEach(([icon])=>{ %>
+          <a href="#" style="width:34px;height:34px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:var(--r8);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);transition:.15s;font-size:.85rem" onmouseover="this.style.background='rgba(255,255,255,.14)';this.style.color='#fff'" onmouseout="this.style.background='rgba(255,255,255,.07)';this.style.color='rgba(255,255,255,.5)'"><i class="bi <%=icon%>"></i></a>
+          <% }) %>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="footer-section-title">Events</h6>
+        <% [['Intracollegiate'],['Intercollegiate'],['State Level','State'],['National'],['International'],['Open Entry','reg=no']].forEach(([lbl,q])=>{ %>
+        <a href="/events?level=<%=q||lbl%>" class="footer-link"><%=lbl%></a>
+        <% }) %>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="footer-section-title">Categories</h6>
+        <% ['Technical','Cultural','Sports','Academic','Science','Management'].forEach(c=>{ %>
+        <a href="/events?category=<%=c%>" class="footer-link"><%=c%></a>
+        <% }) %>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="footer-section-title">Countries</h6>
+        <a href="/events?country=IN" class="footer-link">🇮🇳 India</a>
+        <a href="/events?country=GB" class="footer-link">🇬🇧 United Kingdom</a>
+        <a href="/events?country=DE" class="footer-link">🇩🇪 Germany</a>
+        <a href="/events?country=JP" class="footer-link">🇯🇵 Japan</a>
+        <a href="/events?country=SG" class="footer-link">🇸🇬 Singapore</a>
+        <a href="/events?country=CA" class="footer-link">🇨🇦 Canada</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="footer-section-title">Platform</h6>
+        <a href="/auth/register" class="footer-link">Create Account</a>
+        <a href="/auth/login" class="footer-link">Student Login</a>
+        <a href="/auth/admin/login" class="footer-link">Admin Portal</a>
+        <a href="/student/preferences" class="footer-link">Preferences</a>
+        <a href="/student/notifications" class="footer-link">Notifications</a>
+      </div>
+    </div>
+    <!-- Stats mini row -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:2.5rem 0;padding:1.5rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:var(--r16)">
+      <% [['9','Countries'],['100+','Universities'],['21+','Live Events'],['5','Event Levels']].forEach(([n,l])=>{ %>
+      <div style="text-align:center">
+        <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:#fff;letter-spacing:-.04em;margin-bottom:.2rem"><%=n%></div>
+        <div style="font-size:10.5px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.06em"><%=l%></div>
+      </div>
+      <% }) %>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2025 EduEvents · <a href="#" style="color:rgba(255,255,255,.3)">Privacy</a> · <a href="#" style="color:rgba(255,255,255,.3)">Terms</a> · <a href="#" style="color:rgba(255,255,255,.3)">Cookies</a></div>
+      <div style="color:rgba(255,255,255,.2);font-size:13px">🇮🇳 🇬🇧 🇩🇪 🇯🇵 🇸🇬 🇨🇦 🇫🇷 🇨🇳 🇰🇷</div>
+    </div>
+  </div>
+</footer>
+<div class="toast-container" id="toast-container"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/app.js"></script>
+</body></html>

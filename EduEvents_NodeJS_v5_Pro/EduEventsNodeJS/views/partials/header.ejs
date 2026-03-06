@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> – EduEvents</title>
+  <meta name="description" content="Discover and register for college events across India and the world.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body data-student-id="<%= student?.id || '' %>">
+
+<!-- Top announcement bar -->
+<div class="topbar" id="topbar">
+  🎉 <strong>New:</strong> Visual poster view is live — browse events like an Instagram feed!
+  <a href="/events">Try it →</a>
+  <button class="topbar-close" onclick="this.closest('#topbar').style.display='none'">✕</button>
+</div>
+
+<!-- Navbar -->
+<nav class="edu-navbar navbar navbar-expand-lg">
+  <div class="container" style="gap:.5rem">
+    <a class="navbar-brand" href="/">
+      <span class="brand-dot"></span>EduEvents
+    </a>
+    <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto align-items-lg-center" style="gap:.1rem;padding-left:.5rem">
+        <li class="nav-item mega-nav-item">
+          <a class="nav-link d-flex align-items-center gap-1 <%= currentPath.startsWith('/events')?'active':'' %>" href="/events" style="font-weight:600">
+            Events <i class="bi bi-chevron-down" style="font-size:.65rem;opacity:.5"></i>
+          </a>
+          <div class="mega-dropdown">
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="mega-col-title">By Level</div>
+                <% [['🏫','Intracollegiate','#d1fae5','#065f46'],['🏆','Intercollegiate','#ede9fe','#4c1d95'],['🗺️','State','#fef3c7','#78350f'],['🇮🇳','National','#dbeafe','#1e3a8a'],['🌏','International','#fce7f3','#831843']].forEach(([em,lv,bg,cl])=>{ %>
+                <a href="/events?level=<%=lv%>" class="mega-link">
+                  <span class="mega-link-icon" style="background:<%=bg%>;color:<%=cl%>"><%=em%></span> <%=lv%>
+                </a>
+                <% }) %>
+              </div>
+              <div class="col-6">
+                <div class="mega-col-title">By Category</div>
+                <% [['💻','Technical'],['🎭','Cultural'],['⚽','Sports'],['📚','Academic'],['🔬','Science'],['⚖️','Law'],['📊','Management']].forEach(([em,cat])=>{ %>
+                <a href="/events?category=<%=cat%>" class="mega-link">
+                  <span class="mega-link-icon" style="background:var(--line-2)"><%=em%></span> <%=cat%>
+                </a>
+                <% }) %>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--line-2);margin-top:1rem;padding-top:1rem;display:flex;gap:.5rem">
+              <a href="/events?reg=no" class="mega-link" style="flex:1;background:#f0fdf4;border-radius:var(--r8)"><span class="mega-link-icon" style="background:#d1fae5">🆓</span>Free Events</a>
+              <a href="/events?sort=prize" class="mega-link" style="flex:1;background:var(--am-light);border-radius:var(--r8)"><span class="mega-link-icon" style="background:#fde68a">🏆</span>Big Prizes</a>
+            </div>
+          </div>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="/events?reg=no" style="font-weight:600">Open Entry</a></li>
+        <li class="nav-item"><a class="nav-link" href="/events?sort=prize" style="font-weight:600">Prizes 🏆</a></li>
+        <% if(student){ %><li class="nav-item"><a class="nav-link" href="/student/favorites" style="font-weight:600">Following ❤️</a></li><% } %>
+      </ul>
+      <ul class="navbar-nav ms-auto align-items-lg-center" style="gap:.5rem">
+        <% if(student){ %>
+        <!-- Notifications -->
+        <li class="nav-item" style="position:relative">
+          <a href="/student/notifications" class="nav-icon-btn" style="text-decoration:none">
+            <i class="bi bi-bell"></i>
+            <span id="notif-badge" class="notif-badge" style="display:none">0</span>
+          </a>
+        </li>
+        <!-- Profile -->
+        <li class="nav-item dropdown profile-menu">
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 py-1" href="#" data-bs-toggle="dropdown">
+            <div class="nav-avatar"><%=student.name.split(' ').map(w=>w[0]).slice(0,2).join('')%></div>
+            <span style="font-size:13px;font-weight:600;color:var(--ink);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" class="d-none d-lg-block"><%=student.name.split(' ')[0]%></span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li class="px-3 pb-2 pt-1"><div style="font-weight:700;font-size:13px"><%=student.name%></div><div style="font-size:11px;color:var(--ink-5)"><%=student.email%></div></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/student/dashboard"><i class="bi bi-grid-3x3-gap"></i> Dashboard</a></li>
+            <li><a class="dropdown-item" href="/student/registrations"><i class="bi bi-ticket-perforated"></i> My Registrations</a></li>
+            <li><a class="dropdown-item" href="/student/favorites"><i class="bi bi-heart"></i> Favorites & Following</a></li>
+            <li><a class="dropdown-item" href="/student/notifications"><i class="bi bi-bell"></i> Notifications</a></li>
+            <li><a class="dropdown-item" href="/student/preferences"><i class="bi bi-sliders"></i> Preferences</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><form action="/auth/logout" method="POST"><button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right"></i> Sign Out</button></form></li>
+          </ul>
+        </li>
+        <% } else { %>
+        <li class="nav-item"><a class="nav-link" href="/auth/login" style="font-weight:600;color:var(--ink-4)">Sign in</a></li>
+        <li class="nav-item"><a href="/auth/register" class="btn-gold btn-sm" style="border-radius:var(--r999)">Get started free →</a></li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<% if(success&&success.length){ %><div class="container mt-3"><div class="flash-success animate-fade-in"><i class="bi bi-check-circle-fill"></i> <%=success[0]%></div></div><% } %>
+<% if(error&&error.length){ %><div class="container mt-3"><div class="flash-error animate-fade-in"><i class="bi bi-exclamation-circle-fill"></i> <%=error[0]%></div></div><% } %>

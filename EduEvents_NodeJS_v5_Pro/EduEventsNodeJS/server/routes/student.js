@@ -174,7 +174,7 @@ router.post('/preferences', async (req, res) => {
   req.session.student.pref_categories = catsArr;
   req.session.student.pref_fee_type   = pref_fee_type;
 
-  req.flash('success', '✅ Preferences saved! You'll now receive tailored notifications.');
+  req.flash('success', "✅ Preferences saved! You'll now receive tailored notifications.");
   res.redirect('/student/preferences');
 });
 

@@ -27,5 +27,25 @@ pool.getConnection()
     console.error('❌ MySQL connection error:', err.message);
     process.exit(1);
   });
+// Auto-create tables if they don't exist
+const fs = require('fs');
+const path = require('path');
+
+pool.getConnection().then(async conn => {
+  try {
+    const sql = fs.readFileSync(
+      path.join(__dirname, '../../database/database.sql'), 'utf8'
+    );
+    const statements = sql.split(';').filter(s => s.trim());
+    for (const statement of statements) {
+      if (statement.trim()) await conn.query(statement);
+    }
+    console.log('✅ Database initialized');
+  } catch (err) {
+    console.log('ℹ️ DB already initialized');
+  } finally {
+    conn.release();
+  }
+});
 
 module.exports = pool;
